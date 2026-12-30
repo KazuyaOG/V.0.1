@@ -680,7 +680,7 @@ async function startServer() {
   }
 
   app.listen(PORT, HOST, () => {
-    console.log(`V.0.1 Studio server listening on http://${HOST}:${PORT}`);
+    console.log(`V.0.1 Studio ready at http://localhost:${PORT} (listening on ${HOST}:${PORT})`);
   });
 }
 

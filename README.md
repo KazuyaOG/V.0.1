@@ -128,6 +128,7 @@ data/
 
 ## Troubleshooting
 
+- **`http://0.0.0.0:3000/` says "This site can't be reached":** `0.0.0.0` is only the server bind address and cannot be opened directly in Windows browsers. Open **`http://localhost:3000`** (or `http://127.0.0.1:3000`) instead.
 - **Port `3000` is already in use:** Set a different port in `.env` (for example `PORT=3001`) and restart `npm run dev`.
 - **Civitai returns HTTP `401` / `403`:** Open **Settings → Encrypted API Keys** and add or update your personal Civitai API token.
 - **Download paused or cannot resume:** Pause/Resume is only enabled when the remote server advertises `Accept-Ranges: bytes`. Otherwise, use **Retry**.
