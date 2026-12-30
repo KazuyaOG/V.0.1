@@ -162,6 +162,7 @@ export interface GenerationParams {
   memoryStrategy: OffloadStrategy;
   tiledVae: boolean;
   quantization: 'auto' | 'none' | 'fp8' | 'nf4' | 'gguf';
+  dryRunMetadataOnly?: boolean;
 }
 
 export interface GenerationJob {

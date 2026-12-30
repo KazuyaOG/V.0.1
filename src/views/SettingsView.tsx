@@ -158,7 +158,42 @@ export function SettingsView({
               Enable Tiled VAE by default
             </label>
           </div>
-          <p className="text-[11px] text-[#8B99AB]">{telemetry.cudaNote}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p className="text-[11px] text-[#8B99AB] flex-1 min-w-[220px]">{telemetry.cudaNote}</p>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const res = await api.probeCuda();
+                    await onReload();
+                    const st = (res.probe as { status?: string; gpuName?: string; reason?: string }).status;
+                    if (st === 'ready') {
+                      onNotify('success', 'CUDA Worker Ready', String((res.probe as { gpuName?: string }).gpuName || 'NVIDIA CUDA'));
+                    } else {
+                      onNotify('warning', 'CUDA Worker not ready', String((res.probe as { reason?: string }).reason || 'Run setup-cuda.ps1'));
+                    }
+                  } catch (err) {
+                    onNotify('error', 'CUDA probe failed', err instanceof Error ? err.message : String(err));
+                  }
+                }}
+                className="h-8 px-3 rounded-lg border border-[#2A3444] bg-[#181F2A] text-xs text-[#E6EDF5] hover:bg-[#1E2633] cursor-pointer"
+              >
+                Check CUDA
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  await api.unloadCuda();
+                  await onReload();
+                  onNotify('info', 'VRAM unload signal sent');
+                }}
+                className="h-8 px-3 rounded-lg border border-[#2A3444] text-xs text-[#8B99AB] hover:text-[#E6EDF5] cursor-pointer"
+              >
+                Unload VRAM
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 

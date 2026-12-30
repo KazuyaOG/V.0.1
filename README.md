@@ -2,7 +2,7 @@
 
 A local-first AI image and video workspace with integrated official Civitai model discovery, automated download-to-creation workflows, hierarchical prompt management (`Prompthub`), reference-counted model inventory (`Model Library`), and provenance-tagged media archive (`Gallery`).
 
-> **Current Runtime Note:** This repository runs as a local Node.js + React web application (zero bundled weights, zero login gates, zero startup network calls). Native Windows 11 `.exe` packaging and a direct discrete RTX 3080 CUDA inference worker are **not** bundled in this web build—VRAM badges are heuristic estimates tailored to an RTX 3080 8 GB GDDR6 / 32 GB RAM target profile, and queued generations produce metadata-verified PNG frames with real embedded `tEXt` provenance chunks.
+> **Runtime Note:** V.0.1 Studio runs as a single local Node.js + React app with a **bundled offline Python CUDA (`diffusers`) worker** (`worker/cuda_worker.py`). You do **not** need ComfyUI, Forge, or Automatic1111 running in the background—just run the one-time `.\setup-cuda.ps1` script on Windows 11 to install CUDA PyTorch into an isolated local `.venv/`.
 
 ---
 
@@ -15,7 +15,8 @@ A local-first AI image and video workspace with integrated official Civitai mode
     npm -v
     ```
 - **Git** (if cloning from GitHub)
-- **Disk Space:** At least `2 GB` free (more if you plan to download or import local model checkpoints)
+- **Disk Space:** At least `2 GB` free (`~8 GB+` recommended if installing CUDA PyTorch `.venv` + local model checkpoints)
+- *(For real local RTX 3080 image generation)* **Python 3.10, 3.11, or 3.12** and up-to-date **NVIDIA GPU drivers**
 - *(Optional)* A personal **Civitai API Token** if you want authenticated access in `Modelhub`
 
 ---
@@ -57,6 +58,21 @@ Available variables in `.env`:
 | `STUDIO_SECRET_KEY` | *(auto-generated)* | Optional encryption key for API keys stored at rest (if omitted, a local `./data/.secret.key` file is generated automatically) |
 
 > Never commit your `.env` file or `./data/.secret.key` to source control.
+
+### 4. One-time local CUDA setup (for real image generation)
+
+Run the bundled setup script once to install CUDA 12.4 PyTorch and `diffusers` strictly inside an isolated `.venv` folder (no ComfyUI/Forge background app required):
+
+- **Windows 11 (PowerShell):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File .\setup-cuda.ps1
+  ```
+- **Linux:**
+  ```bash
+  chmod +x setup-cuda.sh && ./setup-cuda.sh
+  ```
+
+Once complete, verify inside **Settings → Hardware & Memory Profile → Check CUDA**. V.0.1 Studio automatically starts the Python worker when you click **Queue Image Generation** and unloads/stops it on **Abort**, idle timeout, or exit.
 
 ---
 

@@ -852,6 +852,18 @@ export function GenerateView({
           )}
         </div>
 
+        {/* Explicit optional dry-run toggle (never silently fakes images!) */}
+        {!cudaAvailable && (
+          <label className="flex items-center gap-2 text-xs text-[#8B99AB] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(params.dryRunMetadataOnly)}
+              onChange={(e) => setParams((p) => ({ ...p, dryRunMetadataOnly: e.target.checked }))}
+            />
+            <span>Dry-run metadata frame only (skip CUDA inference to test PNG metadata round-trip)</span>
+          </label>
+        )}
+
         {/* Heuristic VRAM Estimate */}
         <VramBadge estimate={vramEstimate} />
 
@@ -883,7 +895,9 @@ export function GenerateView({
           <div className="flex items-start gap-2.5 text-xs text-[#8B99AB] rounded-lg border border-[#232C3A] bg-[#131922] px-3.5 py-2.5 leading-relaxed">
             <Info className="w-4 h-4 text-[#E5A93B] shrink-0 mt-0.5" />
             <span>
-              No discrete RTX 3080 CUDA backend is attached in this web host. Queued jobs run the full local pipeline envelope and emit metadata-verified PNG files (real <code className="font-mono text-[#CBD5E1]">tEXt</code> chunks) for Gallery round-trip inspection.
+              Local Python CUDA worker (<code className="font-mono text-[#CBD5E1]">.venv</code>) is not ready yet. Run{' '}
+              <code className="font-mono text-[#E5A93B]">.\setup-cuda.ps1</code> once on Windows 11, then restart{' '}
+              <code className="font-mono text-[#CBD5E1]">npm run dev</code>—no separate background app needed.
             </span>
           </div>
         )}

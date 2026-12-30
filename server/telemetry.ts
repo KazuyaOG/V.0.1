@@ -8,6 +8,7 @@ import {
   computeDirSizeBytes,
 } from './paths.js';
 import { RTX_3080_VRAM_GB, SYSTEM_RAM_GB } from './vram.js';
+import { cudaWorker } from './cudaWorker.js';
 
 export async function getHardwareTelemetry(): Promise<HardwareTelemetry> {
   const totalMem = os.totalmem() / (1024 ** 3);
@@ -31,21 +32,26 @@ export async function getHardwareTelemetry(): Promise<HardwareTelemetry> {
     computeDirSizeBytes(THUMBNAIL_CACHE_ROOT),
   ]);
 
+  const probe = cudaWorker.getCachedProbe();
+  const isReady = probe.status === 'ready';
+
   return {
     targetDevice: 'MSI GP66 Leopard 11UH (Windows 11 x64)',
-    targetGpu: 'NVIDIA GeForce RTX 3080 Laptop GPU (8 GB GDDR6)',
-    targetVramTotalGb: RTX_3080_VRAM_GB,
+    targetGpu: isReady && probe.gpuName ? probe.gpuName : 'NVIDIA GeForce RTX 3080 Laptop GPU (8 GB GDDR6)',
+    targetVramTotalGb: isReady && probe.vramTotalGb ? probe.vramTotalGb : RTX_3080_VRAM_GB,
     targetCpu: 'Intel Core i7-11800H (8C / 16T)',
     targetRamTotalGb: SYSTEM_RAM_GB,
-    cudaStatus: 'unavailable_in_web_host',
-    cudaNote: 'Running in local web host without a discrete NVIDIA CUDA worker attached. VRAM badges and memory budgets are computed against the RTX 3080 8 GB GDDR6 target profile.',
+    cudaStatus: isReady ? 'ready' : 'unavailable_in_web_host',
+    cudaNote: isReady
+      ? `Bundled Python CUDA worker ready on ${probe.gpuName} (${probe.vramTotalGb} GB VRAM, PyTorch ${probe.torchVersion}${probe.cudaVersion ? `, CUDA ${probe.cudaVersion}` : ''}).`
+      : probe.reason || 'Run .\\setup-cuda.ps1 once to enable local RTX 3080 CUDA inference.',
     hostRamUsedGb: Number(usedMem.toFixed(1)),
     hostRamTotalGb: Number(totalMem.toFixed(1)),
     hostCpuCores: os.cpus().length,
     hostPlatform: `${os.platform()}-${os.arch()}`,
     diskFreeGb,
     diskTotalGb,
-    activeVramEstimatedGb: 0,
+    activeVramEstimatedGb: isReady && probe.vramUsedGb ? probe.vramUsedGb : 0,
     thumbnailCacheBytes,
     modelsDiskBytes,
     galleryDiskBytes,

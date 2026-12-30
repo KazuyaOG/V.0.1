@@ -30,6 +30,7 @@ import { downloadManager } from './server/downloader.js';
 import { estimateVramCompatibility, runDependencyAdvisor } from './server/vram.js';
 import { readPngTextChunks } from './server/pngMetadata.js';
 import { generationQueue, removeGalleryFileAndPruneLinks } from './server/generator.js';
+import { cudaWorker } from './server/cudaWorker.js';
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = '0.0.0.0';
@@ -71,6 +72,16 @@ async function startServer() {
 
   app.get('/api/telemetry', async (_req, res) => {
     res.json(await getHardwareTelemetry());
+  });
+
+  app.post('/api/cuda/probe', async (_req, res) => {
+    const probe = await cudaWorker.probe();
+    res.json({ probe, telemetry: await getHardwareTelemetry() });
+  });
+
+  app.post('/api/cuda/unload', async (_req, res) => {
+    await cudaWorker.unload();
+    res.json({ ok: true, telemetry: await getHardwareTelemetry() });
   });
 
   // --- VRAM Estimation & Dependency Advisor ---

@@ -130,6 +130,8 @@ export const api = {
 
   updateSettings: (body: Partial<StudioSettings>) =>
     request<{ settings: StudioSettings }>('/api/settings', { method: 'PATCH', body: JSON.stringify(body) }),
+  probeCuda: () => request<{ probe: Record<string, unknown> }>('/api/cuda/probe', { method: 'POST' }),
+  unloadCuda: () => request<{ ok: boolean }>('/api/cuda/unload', { method: 'POST' }),
   setSecret: (provider: SecretProvider, value: string) =>
     request<{ status: SecretStatus; secrets: SecretStatus[] }>(`/api/secrets/${provider}`, {
       method: 'PUT',
